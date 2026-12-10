@@ -21,23 +21,15 @@ class MockGoRouter extends Mock implements GoRouter {}
 /// Wraps a widget in [MaterialApp] with a basic theme for widget testing.
 ///
 /// Optionally accepts Riverpod [overrides] for provider injection.
-Widget createTestApp(
-  Widget child, {
-  List<Override> overrides = const [],
-}) {
+Widget createTestApp(Widget child, {List<Override> overrides = const []}) {
   return ProviderScope(
     overrides: overrides,
-    child: MaterialApp(
-      home: Scaffold(body: child),
-    ),
+    child: MaterialApp(home: Scaffold(body: child)),
   );
 }
 
 /// Wraps a full-screen widget (like a screen) without extra Scaffold.
-Widget createTestScreen(
-  Widget child, {
-  List<Override> overrides = const [],
-}) {
+Widget createTestScreen(Widget child, {List<Override> overrides = const []}) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(home: child),
@@ -52,20 +44,16 @@ Widget createTestScreen(
 Map<String, dynamic> createMoodLogJson({
   String id = 'test-mood-001',
   String userId = 'user-123',
-  int score = 4,
-  String moodLabel = 'good',
+  String moodType = 'Calm',
   String note = 'Feeling productive today',
-  DateTime? loggedAt,
   DateTime? createdAt,
 }) {
   final now = DateTime.now();
   return {
     'id': id,
     'user_id': userId,
-    'score': score,
-    'mood_label': moodLabel,
+    'mood_type': moodType,
     'note': note,
-    'logged_at': (loggedAt ?? now).toIso8601String(),
     'created_at': (createdAt ?? now).toIso8601String(),
   };
 }

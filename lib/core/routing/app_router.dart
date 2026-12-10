@@ -10,11 +10,9 @@ import '../../core/providers/auth_provider.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
-import '../../features/mood/home_screen.dart';
-import '../../features/chat/chat_screen.dart';
-import '../../features/insights/insights_screen.dart';
+import '../../features/home/app_shell.dart';
 import '../../features/emergency/emergency_screen.dart';
-import '../../shared/widgets/app_shell.dart';
+import '../../features/profile/profile_screen.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GoRouter ↔ Supabase Auth Bridge
@@ -39,6 +37,9 @@ class GoRouterRefreshStream extends ChangeNotifier {
 // ═══════════════════════════════════════════════════════════════════════════
 // Onboarding State
 // ═══════════════════════════════════════════════════════════════════════════
+
+/// Key used in flutter_secure_storage to track onboarding completion.
+const kOnboardingCompleteKey = 'has_seen_onboarding';
 
 /// Tracks whether the user has completed onboarding.
 /// Loaded at startup and updated when onboarding is completed.
@@ -79,11 +80,12 @@ const _publicPaths = {'/login', '/register', '/onboarding', '/emergency'};
 /// MindMentor navigation with auth + onboarding redirect guards.
 final routerProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-  final shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
 
-  // Watch onboarding state — triggers router refresh when it changes
+  // Watch onboarding + auth state — triggers router refresh when it changes
   final hasSeenOnboarding = ref.watch(onboardingStatusProvider);
   final isGuest = ref.watch(guestModeProvider);
+  final authState = ref.watch(authStateProvider).valueOrNull;
+  final isLoggedIn = authState?.session != null;
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -92,12 +94,11 @@ final routerProvider = Provider<GoRouter>((ref) {
 
     // Re-evaluate redirects whenever auth state changes
     refreshListenable: GoRouterRefreshStream(
-      Supabase.instance.client.auth.onAuthStateChange,
+      ref.read(authServiceProvider).authStateChanges,
     ),
 
     // ── Auth + Onboarding Redirect Guard ─────────────────────
     redirect: (context, state) {
-      final isLoggedIn = Supabase.instance.client.auth.currentSession != null;
       final isLoggedInOrGuest = isLoggedIn || isGuest;
       final currentPath = state.uri.path;
 
@@ -168,30 +169,47 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
 
-      // ── Protected Shell Route (Bottom Nav) ─────────────────
-      ShellRoute(
-        navigatorKey: shellNavigatorKey,
-        builder: (context, state, child) => AppShell(child: child),
-        routes: [
-          GoRoute(
-            path: '/',
-            name: 'home',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: HomeScreen()),
-          ),
-          GoRoute(
-            path: '/chat',
-            name: 'chat',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: ChatScreen()),
-          ),
-          GoRoute(
-            path: '/insights',
-            name: 'insights',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: InsightsScreen()),
-          ),
-        ],
+      // ── Protected App Shell Routes ─────────────────────────
+      GoRoute(
+        path: '/',
+        name: 'home',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AppShell(initialIndex: 0)),
+      ),
+      GoRoute(
+        path: '/chat',
+        name: 'chat',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AppShell(initialIndex: 1)),
+      ),
+      GoRoute(
+        path: '/library',
+        name: 'library',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AppShell(initialIndex: 2)),
+      ),
+      GoRoute(
+        path: '/support',
+        name: 'support',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AppShell(initialIndex: 3)),
+      ),
+      GoRoute(
+        path: '/insights',
+        name: 'insights',
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AppShell(initialIndex: 2)),
+      ),
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          child: const ProfileScreen(),
+          transitionsBuilder: (context, animation, _, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+        ),
       ),
 
       // ── Emergency Route (Full Screen, Always Accessible) ───

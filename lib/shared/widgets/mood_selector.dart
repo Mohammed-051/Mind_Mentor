@@ -84,62 +84,71 @@ class _MoodSelectorState extends State<MoodSelector>
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceEvenly,
-      runAlignment: WrapAlignment.center,
-      spacing: 8,
-      runSpacing: 8,
-      children: moodOptions.map((mood) {
-        final isSelected = widget.selectedScore == mood.score;
-        return GestureDetector(
-          onTap: () => _onSelect(mood),
-          child: AnimatedBuilder(
-            animation: _scaleAnimations[mood.score]!,
-            builder: (context, child) => Transform.scale(
-              scale: _scaleAnimations[mood.score]!.value,
-              child: child,
-            ),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? mood.color.withValues(alpha: 0.15)
-                    : AppColors.surfaceVariant,
-                borderRadius: AppRadius.lgBorder,
-                border: Border.all(
-                  color: isSelected
-                      ? mood.color.withValues(alpha: 0.5)
-                      : Colors.transparent,
-                  width: 2,
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 12,
+        children: moodOptions.map((mood) {
+          final isSelected = widget.selectedScore == mood.score;
+          return GestureDetector(
+            onTap: () => _onSelect(mood),
+            child: AnimatedBuilder(
+              animation: _scaleAnimations[mood.score]!,
+              builder: (context, child) => Transform.scale(
+                scale: _scaleAnimations[mood.score]!.value,
+                child: child,
+              ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-                boxShadow: isSelected ? AppShadows.colorShadow(mood.color) : [],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    mood.emoji,
-                    style: TextStyle(fontSize: isSelected ? 36 : 30),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? mood.color.withValues(alpha: 0.15)
+                      : AppColors.surfaceVariant,
+                  borderRadius: AppRadius.lgBorder,
+                  border: Border.all(
+                    color: isSelected
+                        ? mood.color.withValues(alpha: 0.5)
+                        : Colors.transparent,
+                    width: 2,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    mood.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: isSelected ? mood.color : AppColors.textSecondary,
+                  boxShadow: isSelected
+                      ? AppShadows.colorShadow(mood.color)
+                      : [],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      mood.emoji,
+                      style: TextStyle(fontSize: isSelected ? 36 : 30),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Text(
+                      mood.label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? mood.color
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 }

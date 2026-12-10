@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/models/mood_log.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/gradient_scaffold.dart';
-import '../mood/mood_provider.dart';
+import '../../core/providers/mood_provider.dart';
 
 /// Monthly calendar view rendering mood markers from historical data.
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -26,10 +27,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   void _previousMonth() {
     setState(() {
-      _focusedMonth = DateTime(
-        _focusedMonth.year,
-        _focusedMonth.month - 1,
-      );
+      _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month - 1);
     });
   }
 
@@ -43,9 +41,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final monthlyMoods = ref.watch(
-      monthlyMoodsProvider(_focusedMonth),
-    );
+    final monthlyMoods = ref.watch(monthlyMoodsProvider(_focusedMonth));
 
     return GradientScaffold(
       appBar: AppBar(
@@ -61,9 +57,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
             // ── Month Selector ──────────────────────────
             GlassCard(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20, vertical: 14,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -74,10 +68,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ),
                   Text(
                     DateFormat('MMMM yyyy').format(_focusedMonth),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   IconButton(
                     onPressed: _nextMonth,
@@ -92,21 +85,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
             // ── Calendar Grid ───────────────────────────
             monthlyMoods.when(
-              data: (moods) => _CalendarGrid(
-                month: _focusedMonth,
-                moods: moods,
-              ),
+              data: (moods) =>
+                  _CalendarGrid(month: _focusedMonth, moods: moods),
               loading: () => const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                  ),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               ),
-              error: (e, _) => Center(
-                child: Text('Error loading moods: $e'),
-              ),
+              error: (e, _) => Center(child: Text('Error loading moods: $e')),
             ),
 
             const SizedBox(height: 24),
@@ -128,10 +115,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 children: [
                   Text(
                     'Mood Legend',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   const Row(
@@ -191,8 +177,9 @@ class _CalendarGrid extends StatelessWidget {
     // Build map: day -> best mood
     final dayMoods = <int, MoodLog>{};
     for (final m in moods) {
-      final day = m.loggedAt.day;
-      if (!dayMoods.containsKey(day) || m.score > dayMoods[day]!.score) {
+      final day = m.createdAt.day;
+      if (!dayMoods.containsKey(day) ||
+          m.moodScore > dayMoods[day]!.moodScore) {
         dayMoods[day] = m;
       }
     }
@@ -209,19 +196,21 @@ class _CalendarGrid extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-                .map((d) => SizedBox(
-                      width: 36,
-                      child: Center(
-                        child: Text(
-                          d,
-                          style: TextStyle(
-                            color: AppColors.textHint,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
+                .map(
+                  (d) => SizedBox(
+                    width: 36,
+                    child: Center(
+                      child: Text(
+                        d,
+                        style: TextStyle(
+                          color: AppColors.textHint,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
                         ),
                       ),
-                    ))
+                    ),
+                  ),
+                )
                 .toList(),
           ),
           const SizedBox(height: 8),
@@ -261,31 +250,39 @@ class _DayCell extends StatelessWidget {
   final MoodLog? moodLog;
   final bool isToday;
 
-  const _DayCell({
-    required this.day,
-    this.moodLog,
-    required this.isToday,
-  });
+  const _DayCell({required this.day, this.moodLog, required this.isToday});
 
   Color _moodColor(String label) {
-    switch (label) {
-      case 'great': return AppColors.moodGreat;
-      case 'good': return AppColors.moodGood;
-      case 'okay': return AppColors.moodOkay;
-      case 'bad': return AppColors.moodBad;
-      case 'awful': return AppColors.moodAwful;
-      default: return AppColors.surfaceVariant;
+    switch (label.toLowerCase()) {
+      case 'radiant':
+        return AppColors.moodGreat;
+      case 'calm':
+        return AppColors.moodGood;
+      case 'fluid':
+        return AppColors.moodOkay;
+      case 'restless':
+        return AppColors.moodBad;
+      case 'stormy':
+        return AppColors.moodAwful;
+      default:
+        return AppColors.surfaceVariant;
     }
   }
 
   String _moodEmoji(String label) {
-    switch (label) {
-      case 'great': return '😄';
-      case 'good': return '😊';
-      case 'okay': return '😐';
-      case 'bad': return '😟';
-      case 'awful': return '😢';
-      default: return '';
+    switch (label.toLowerCase()) {
+      case 'radiant':
+        return '😄';
+      case 'calm':
+        return '😊';
+      case 'fluid':
+        return '😐';
+      case 'restless':
+        return '😟';
+      case 'stormy':
+        return '😢';
+      default:
+        return '🙂';
     }
   }
 
@@ -298,10 +295,8 @@ class _DayCell extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(
         color: hasMood
-            ? _moodColor(moodLog!.moodLabel).withValues(alpha: 0.2)
-            : isToday
-                ? AppColors.primary.withValues(alpha: 0.1)
-                : Colors.transparent,
+            ? _moodColor(moodLog!.moodType).withValues(alpha: 0.2)
+            : AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
         border: isToday
             ? Border.all(color: AppColors.primary, width: 1.5)
@@ -310,18 +305,15 @@ class _DayCell extends StatelessWidget {
       child: Center(
         child: hasMood
             ? Text(
-                _moodEmoji(moodLog!.moodLabel),
+                _moodEmoji(moodLog!.moodType),
                 style: const TextStyle(fontSize: 16),
               )
             : Text(
                 '$day',
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight:
-                      isToday ? FontWeight.w700 : FontWeight.w400,
-                  color: isToday
-                      ? AppColors.primary
-                      : AppColors.textSecondary,
+                  fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                  color: isToday ? AppColors.primary : AppColors.textSecondary,
                 ),
               ),
       ),
@@ -349,8 +341,8 @@ class _MoodSummary extends StatelessWidget {
       );
     }
 
-    final avg = moods.map((m) => m.score).reduce((a, b) => a + b) /
-        moods.length;
+    final avg =
+        moods.map((m) => m.moodScore).reduce((a, b) => a + b) / moods.length;
     final count = moods.length;
 
     String avgLabel;
@@ -394,10 +386,9 @@ class _MoodSummary extends StatelessWidget {
               children: [
                 Text(
                   'Average Mood: $avgLabel',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
                   '$count entries this month • ${avg.toStringAsFixed(1)}/5.0',

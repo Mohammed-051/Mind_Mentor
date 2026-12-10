@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/ambient_background.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/pill_button.dart';
 
@@ -60,7 +61,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     ref.read(authNotifierProvider.notifier).clearError();
-    await ref.read(authNotifierProvider.notifier).signUp(
+    await ref
+        .read(authNotifierProvider.notifier)
+        .signUp(
           email: _emailController.text,
           password: _passwordController.text,
           displayName: _nameController.text.trim().isNotEmpty
@@ -86,27 +89,35 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: AppRadius.lgBorder,
-        borderSide: const BorderSide(
-          color: AppColors.primary,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AppAuthState>(authNotifierProvider, (prev, next) {
+      if (next.errorMessage != null &&
+          prev?.errorMessage != next.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.errorMessage!),
+            backgroundColor: AppColors.emergency,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+        ref.read(authNotifierProvider.notifier).clearError();
+      }
+    });
+
     final authState = ref.watch(authNotifierProvider);
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppColors.calmGradient,
-        ),
+      body: AmbientBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -136,17 +147,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                     const SizedBox(height: 24),
                     Text(
                       'Create Account',
-                      style: Theme.of(context)
-                          .textTheme
-                          .displayMedium
+                      style: Theme.of(context).textTheme.displayMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Begin your well-being journey',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                        color: AppColors.textSecondary,
+                      ),
                     ),
 
                     const SizedBox(height: 32),
@@ -166,8 +175,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                             TextFormField(
                               controller: _nameController,
                               textInputAction: TextInputAction.next,
-                              textCapitalization:
-                                  TextCapitalization.words,
+                              textCapitalization: TextCapitalization.words,
                               decoration: _inputDecoration(
                                 hint: 'How should we call you?',
                                 icon: Icons.person_outline_rounded,
@@ -192,8 +200,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                 if (val == null || val.trim().isEmpty) {
                                   return 'Please enter your email';
                                 }
-                                if (!val.contains('@') ||
-                                    !val.contains('.')) {
+                                if (!val.contains('@') || !val.contains('.')) {
                                   return 'Please enter a valid email';
                                 }
                                 return null;
@@ -214,8 +221,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                 icon: Icons.lock_outline_rounded,
                                 suffix: IconButton(
                                   onPressed: () => setState(
-                                    () => _obscurePassword =
-                                        !_obscurePassword,
+                                    () => _obscurePassword = !_obscurePassword,
                                   ),
                                   icon: Icon(
                                     _obscurePassword
@@ -246,15 +252,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                               controller: _confirmController,
                               obscureText: _obscureConfirm,
                               textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) =>
-                                  _handleRegister(),
+                              onFieldSubmitted: (_) => _handleRegister(),
                               decoration: _inputDecoration(
                                 hint: 'Re-enter your password',
                                 icon: Icons.lock_outline_rounded,
                                 suffix: IconButton(
                                   onPressed: () => setState(
-                                    () => _obscureConfirm =
-                                        !_obscureConfirm,
+                                    () => _obscureConfirm = !_obscureConfirm,
                                   ),
                                   icon: Icon(
                                     _obscureConfirm
@@ -274,44 +278,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                             ),
 
                             const SizedBox(height: 24),
-
-                            // Error Message
-                            if (authState.errorMessage != null) ...[
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: AppColors.emergency
-                                      .withValues(alpha: 0.08),
-                                  borderRadius: AppRadius.mdBorder,
-                                  border: Border.all(
-                                    color: AppColors.emergency
-                                        .withValues(alpha: 0.2),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.info_outline_rounded,
-                                      color: AppColors.emergency,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        authState.errorMessage!,
-                                        style: const TextStyle(
-                                          color: AppColors.emergency,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
 
                             // Register Button
                             SizedBox(

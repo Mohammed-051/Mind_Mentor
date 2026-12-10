@@ -155,7 +155,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
     if (state.sessionId != null) return; // Already initialized
 
     final client = _ref.read(supabaseClientProvider);
-    if (client.auth.currentSession == null) {
+    final currentUser = client.auth.currentUser;
+    if (currentUser == null) {
       final isGuest = _ref.read(guestModeProvider);
       state = state.copyWith(
         isLoading: false,
@@ -194,8 +195,9 @@ class ChatNotifier extends StateNotifier<ChatState> {
     final trimmed = content.trim();
     final client = _ref.read(supabaseClientProvider);
     final session = client.auth.currentSession;
+    final currentUser = client.auth.currentUser;
 
-    if (session == null) {
+    if (session == null || currentUser == null) {
       state = state.copyWith(error: 'Please sign in to chat.');
       return;
     }

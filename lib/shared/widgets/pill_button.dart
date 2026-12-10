@@ -7,6 +7,7 @@ class PillButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final IconData? trailingIcon;
   final Color? backgroundColor;
   final Color? textColor;
   final LinearGradient? gradient;
@@ -19,6 +20,7 @@ class PillButton extends StatefulWidget {
     required this.label,
     this.onPressed,
     this.icon,
+    this.trailingIcon,
     this.backgroundColor,
     this.textColor,
     this.gradient,
@@ -43,9 +45,10 @@ class _PillButtonState extends State<PillButton>
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.96,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -57,7 +60,11 @@ class _PillButtonState extends State<PillButton>
   @override
   Widget build(BuildContext context) {
     final bgColor = widget.backgroundColor ?? AppColors.primary;
-    final fgColor = widget.textColor ?? Colors.white;
+    final fgColor = widget.textColor ?? const Color(0xFF0F1215);
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: widget.isOutlined ? bgColor : fgColor,
+      fontWeight: FontWeight.w600,
+    );
 
     return GestureDetector(
       onTapDown: (_) => _controller.forward(),
@@ -68,10 +75,8 @@ class _PillButtonState extends State<PillButton>
       onTapCancel: () => _controller.reverse(),
       child: AnimatedBuilder(
         animation: _scaleAnimation,
-        builder: (context, child) => Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        ),
+        builder: (context, child) =>
+            Transform.scale(scale: _scaleAnimation.value, child: child),
         child: Container(
           height: widget.height,
           padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -103,14 +108,11 @@ class _PillButtonState extends State<PillButton>
                         Icon(widget.icon, color: fgColor, size: 20),
                         const SizedBox(width: 10),
                       ],
-                      Text(
-                        widget.label,
-                        style: TextStyle(
-                          color: widget.isOutlined ? bgColor : fgColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
-                        ),
-                      ),
+                      Text(widget.label, style: labelStyle),
+                      if (widget.trailingIcon != null) ...[
+                        const SizedBox(width: 10),
+                        Icon(widget.trailingIcon, color: fgColor, size: 20),
+                      ],
                     ],
                   ),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../services/supabase_auth_service.dart';
 import 'error_reporter.dart';
 import 'supabase_provider.dart';
 
@@ -92,11 +93,9 @@ class AuthNotifier extends StateNotifier<AppAuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      final client = _ref.read(supabaseClientProvider);
-      await client.auth.signInWithPassword(
-        email: email.trim(),
-        password: password,
-      );
+      await _ref
+          .read(authServiceProvider)
+          .signIn(email: email, password: password);
       // State is updated by the stream listener
     } on AuthException catch (e) {
       state = state.copyWith(
@@ -122,12 +121,9 @@ class AuthNotifier extends StateNotifier<AppAuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      final client = _ref.read(supabaseClientProvider);
-      await client.auth.signUp(
-        email: email.trim(),
-        password: password,
-        data: displayName != null ? {'display_name': displayName.trim()} : null,
-      );
+      await _ref
+          .read(authServiceProvider)
+          .signUp(email: email, password: password, displayName: displayName);
       // State is updated by the stream listener
     } on AuthException catch (e) {
       state = state.copyWith(
@@ -149,8 +145,7 @@ class AuthNotifier extends StateNotifier<AppAuthState> {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      final client = _ref.read(supabaseClientProvider);
-      await client.auth.signOut();
+      await _ref.read(authServiceProvider).signOut();
       state = const AppAuthState();
     } catch (e, st) {
       ErrorReporter.captureException(
@@ -253,4 +248,14 @@ final authNotifierProvider = StateNotifierProvider<AuthNotifier, AppAuthState>((
 /// Convenience provider: is the user currently authenticated?
 final isAuthenticatedProvider = Provider<bool>((ref) {
   return ref.watch(authNotifierProvider).isAuthenticated;
+});
+
+/// Auth service provider.
+final authServiceProvider = Provider<SupabaseAuthService>((ref) {
+  return SupabaseAuthService();
+});
+
+/// Stream of Supabase auth state changes.
+final authStateProvider = StreamProvider<AuthState>((ref) {
+  return ref.watch(authServiceProvider).authStateChanges;
 });

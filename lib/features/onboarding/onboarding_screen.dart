@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/routing/app_router.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/ambient_background.dart';
+import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/pill_button.dart';
 
-/// Key used in flutter_secure_storage to track onboarding completion.
-const kOnboardingCompleteKey = 'has_seen_onboarding';
-
-/// Premium onboarding flow — 3-slide PageView.
+/// Premium onboarding entry screen.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -17,267 +16,121 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
-    with SingleTickerProviderStateMixin {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
-
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
-
-  static const _pages = [
-    _OnboardingPageData(
-      icon: Icons.psychology_rounded,
-      title: 'A Safe Space',
-      subtitle:
-          'MindMentor is your compassionate AI companion.\n'
-          'Share what\'s on your mind — no judgment, ever.',
-      gradientColors: [Color(0xFF7EB6E6), Color(0xFF5A8AC1)],
-    ),
-    _OnboardingPageData(
-      icon: Icons.insights_rounded,
-      title: 'Track Your Journey',
-      subtitle:
-          'Log your mood daily and discover patterns.\n'
-          'Beautiful insights help you understand yourself.',
-      gradientColors: [Color(0xFF8BC6A5), Color(0xFF6BAF8D)],
-    ),
-    _OnboardingPageData(
-      icon: Icons.shield_rounded,
-      title: 'Always Private',
-      subtitle:
-          'Your data is encrypted and never shared.\n'
-          'Your well-being journey stays yours alone.',
-      gradientColors: [Color(0xFFF4C27F), Color(0xFFE8A87C)],
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeOutCubic,
-    );
-    _fadeController.forward();
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    _fadeController.dispose();
-    super.dispose();
-  }
-
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _completeOnboarding() async {
-    debugPrint('[onboarding] Get Started pressed: writing flag');
     await ref.read(onboardingStatusProvider.notifier).complete();
-    debugPrint('[onboarding] Flag written: navigating to /login');
 
     if (mounted) {
       context.go('/login');
     }
   }
 
-  void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      _completeOnboarding();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isLastPage = _currentPage == _pages.length - 1;
+    final theme = Theme.of(context);
+    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(gradient: AppColors.calmGradient),
+      body: AmbientBackground(
         child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeAnimation,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Skip Button ───────────────────────────
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (!isLastPage)
-                        TextButton(
-                          onPressed: _completeOnboarding,
-                          child: Text(
-                            'Skip',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'MindMentor',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _completeOnboarding,
+                      child: Text(
+                        'Skip',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
-
-                // ── Page View ─────────────────────────────
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: (i) => setState(() => _currentPage = i),
-                    itemCount: _pages.length,
-                    itemBuilder: (context, index) {
-                      final page = _pages[index];
-                      return _OnboardingPage(data: page, screenSize: size);
-                    },
-                  ),
-                ),
-
-                // ── Dots + Button ─────────────────────────
-                Padding(
+                const Spacer(),
+                GlassCard(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 20,
+                    horizontal: 24,
+                    vertical: 28,
                   ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Dot Indicators
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          _pages.length,
-                          (i) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: _currentPage == i ? 28 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: _currentPage == i
-                                  ? AppColors.primary
-                                  : AppColors.textHint.withValues(alpha: 0.3),
-                              borderRadius: AppRadius.pillBorder,
-                            ),
-                          ),
+                      Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primary.withValues(alpha: 0.15),
+                        ),
+                        child: const Icon(
+                          Icons.favorite,
+                          color: AppColors.primary,
+                          size: 48,
                         ),
                       ),
-                      const SizedBox(height: 32),
-
-                      // Action Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: PillButton(
-                          label: isLastPage ? 'Get Started' : 'Continue',
-                          gradient: AppColors.primaryGradient,
-                          onPressed: _nextPage,
-                          icon: isLastPage ? Icons.arrow_forward_rounded : null,
-                        ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'A Safe Space',
+                        style: theme.textTheme.headlineLarge,
+                        textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+                      Text(
+                        'A non-judgmental AI space designed for your well-being '
+                        'and absolute privacy.',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    3,
+                    (index) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: index == 0 ? 24 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: index == 0
+                            ? AppColors.primary
+                            : AppColors.textHint.withValues(alpha: 0.4),
+                        borderRadius: AppRadius.pillBorder,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                PillButton(
+                  label: 'Get Started',
+                  trailingIcon: Icons.arrow_forward_rounded,
+                  onPressed: _completeOnboarding,
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Supporting Widgets
-// ═══════════════════════════════════════════════════════════════════════════
-
-class _OnboardingPageData {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final List<Color> gradientColors;
-
-  const _OnboardingPageData({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.gradientColors,
-  });
-}
-
-class _OnboardingPage extends StatelessWidget {
-  final _OnboardingPageData data;
-  final Size screenSize;
-
-  const _OnboardingPage({required this.data, required this.screenSize});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // ── Animated Icon Container ──────────────
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: data.gradientColors,
-              ),
-              borderRadius: AppRadius.xlBorder,
-              boxShadow: [
-                BoxShadow(
-                  color: data.gradientColors.first.withValues(alpha: 0.35),
-                  blurRadius: 32,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: Icon(data.icon, color: Colors.white, size: 56),
-          ),
-
-          const SizedBox(height: 48),
-
-          // ── Title ───────────────────────────────
-          Text(
-            data.title,
-            style: Theme.of(context).textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 16),
-
-          // ── Subtitle ────────────────────────────
-          Text(
-            data.subtitle,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.6,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
       ),
     );
   }

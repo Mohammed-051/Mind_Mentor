@@ -9,9 +9,9 @@ class AppColors {
   AppColors._();
 
   // ── Primary Palette ──────────────────────────────────────
-  static const Color primary = Color(0xFF6B9BD2);
-  static const Color primaryLight = Color(0xFF9DC4E8);
-  static const Color primaryDark = Color(0xFF4A7FB5);
+  static const Color primary = Color(0xFF9ECAFF);
+  static const Color primaryLight = Color(0xFFC6DEFF);
+  static const Color primaryDark = Color(0xFF7AAEF3);
 
   // ── Accent / Secondary ──────────────────────────────────
   static const Color secondary = Color(0xFF8BC6A5);
@@ -19,26 +19,26 @@ class AppColors {
   static const Color accent = Color(0xFFF4C27F);
 
   // ── Backgrounds (Light) ─────────────────────────────────
-  static const Color background = Color(0xFFFAF8F5);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFF3F0EB);
-  static const Color warmCream = Color(0xFFFFF5E6);
+  static const Color background = Color(0xFF111417);
+  static const Color surface = Color(0xFF1D2023);
+  static const Color surfaceVariant = Color(0xFF23272B);
+  static const Color warmCream = Color(0xFF111417);
 
   // ── Backgrounds (Dark) ──────────────────────────────────
-  static const Color darkBackground = Color(0xFF1A1D2E);
-  static const Color darkSurface = Color(0xFF242840);
-  static const Color darkSurfaceVariant = Color(0xFF2D3154);
-  static const Color darkElevated = Color(0xFF363B5E);
+  static const Color darkBackground = Color(0xFF111417);
+  static const Color darkSurface = Color(0xFF1D2023);
+  static const Color darkSurfaceVariant = Color(0xFF23272B);
+  static const Color darkElevated = Color(0xFF2A2F34);
 
   // ── Text (Light) ────────────────────────────────────────
-  static const Color textPrimary = Color(0xFF2D3436);
-  static const Color textSecondary = Color(0xFF636E72);
-  static const Color textHint = Color(0xFFB2BEC3);
+  static const Color textPrimary = Color(0xFFE6E9EE);
+  static const Color textSecondary = Color(0xFFB3BAC2);
+  static const Color textHint = Color(0xFF7C848D);
 
   // ── Text (Dark) ─────────────────────────────────────────
-  static const Color darkTextPrimary = Color(0xFFF0F0F5);
-  static const Color darkTextSecondary = Color(0xFFB0B3C8);
-  static const Color darkTextHint = Color(0xFF6B6F8A);
+  static const Color darkTextPrimary = Color(0xFFE6E9EE);
+  static const Color darkTextSecondary = Color(0xFFB3BAC2);
+  static const Color darkTextHint = Color(0xFF7C848D);
 
   // ── Mood Colors ─────────────────────────────────────────
   static const Color moodGreat = Color(0xFF6BCB77);
@@ -48,7 +48,7 @@ class AppColors {
   static const Color moodAwful = Color(0xFFD4726A);
 
   // ── Emergency ───────────────────────────────────────────
-  static const Color emergency = Color(0xFFE74C3C);
+  static const Color emergency = Color(0xFFFFB4AB);
   static const Color emergencyLight = Color(0xFFFDEDED);
   static const Color emergencyDark = Color(0xFF3D1A1A);
 
@@ -56,19 +56,19 @@ class AppColors {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF7EB6E6), Color(0xFF6B9BD2), Color(0xFF5A8AC1)],
+    colors: [Color(0xFFB8D8FF), Color(0xFF9ECAFF), Color(0xFF7FB6FF)],
   );
 
   static const LinearGradient calmGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFF0F4F8), Color(0xFFFAF8F5)],
+    colors: [Color(0xFF1D2023), Color(0xFF111417)],
   );
 
   static const LinearGradient darkCalmGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF1E2140), Color(0xFF1A1D2E)],
+    colors: [Color(0xFF1D2023), Color(0xFF111417)],
   );
 
   static const LinearGradient sunsetGradient = LinearGradient(
@@ -157,7 +157,8 @@ class AppTheme {
   // Light Theme
   // ═══════════════════════════════════════════════════════════════════════
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.interTextTheme();
+    final interTextTheme = GoogleFonts.interTextTheme();
+    final jakartaTextTheme = GoogleFonts.plusJakartaSansTextTheme();
 
     return ThemeData(
       useMaterial3: true,
@@ -165,23 +166,28 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
-        onPrimary: Colors.white,
+        onPrimary: Color(0xFF0F1215),
         secondary: AppColors.secondary,
-        onSecondary: Colors.white,
+        onSecondary: Color(0xFF0F1215),
         surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
         error: AppColors.emergency,
       ),
-      textTheme: _buildTextTheme(baseTextTheme, Brightness.light),
+      textTheme: _buildTextTheme(
+        interTextTheme,
+        jakartaTextTheme,
+        Brightness.light,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: baseTextTheme.headlineMedium?.copyWith(
+        titleTextStyle: jakartaTextTheme.headlineMedium?.copyWith(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 22,
+          letterSpacing: -0.3,
         ),
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
@@ -195,14 +201,13 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: const Color(0xFF0F1215),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.pillBorder,
           ),
-          textStyle: baseTextTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+          textStyle: interTextTheme.labelLarge?.copyWith(
             fontSize: 16,
           ),
         ),
@@ -229,7 +234,7 @@ class AppTheme {
             width: 1.5,
           ),
         ),
-        hintStyle: baseTextTheme.bodyMedium?.copyWith(
+        hintStyle: interTextTheme.bodyMedium?.copyWith(
           color: AppColors.textHint,
         ),
       ),
@@ -253,38 +258,46 @@ class AppTheme {
   // Dark Theme — Midnight blues, soft charcoals, soothing contrast
   // ═══════════════════════════════════════════════════════════════════════
   static ThemeData get darkTheme {
-    final baseTextTheme = GoogleFonts.interTextTheme(ThemeData.dark().textTheme);
+    final interTextTheme = GoogleFonts.interTextTheme(ThemeData.dark().textTheme);
+    final jakartaTextTheme = GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData.dark().textTheme,
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryLight,
-        onPrimary: Color(0xFF1A1D2E),
+        primary: AppColors.primary,
+        onPrimary: Color(0xFF0F1215),
         secondary: AppColors.secondary,
-        onSecondary: Color(0xFF1A1D2E),
+        onSecondary: Color(0xFF0F1215),
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkTextPrimary,
         error: AppColors.emergency,
         surfaceContainerHighest: AppColors.darkSurfaceVariant,
       ),
-      textTheme: _buildTextTheme(baseTextTheme, Brightness.dark),
+      textTheme: _buildTextTheme(
+        interTextTheme,
+        jakartaTextTheme,
+        Brightness.dark,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.darkBackground,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: baseTextTheme.headlineMedium?.copyWith(
+        titleTextStyle: jakartaTextTheme.headlineMedium?.copyWith(
           color: AppColors.darkTextPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 22,
+          letterSpacing: -0.3,
         ),
         iconTheme: const IconThemeData(color: AppColors.darkTextPrimary),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
-        selectedItemColor: AppColors.primaryLight,
+        selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.darkTextHint,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
@@ -292,14 +305,13 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: const Color(0xFF0F1215),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.pillBorder,
           ),
-          textStyle: baseTextTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+          textStyle: interTextTheme.labelLarge?.copyWith(
             fontSize: 16,
           ),
         ),
@@ -322,11 +334,11 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.lgBorder,
           borderSide: const BorderSide(
-            color: AppColors.primaryLight,
+            color: AppColors.primary,
             width: 1.5,
           ),
         ),
-        hintStyle: baseTextTheme.bodyMedium?.copyWith(
+        hintStyle: interTextTheme.bodyMedium?.copyWith(
           color: AppColors.darkTextHint,
         ),
       ),
@@ -355,59 +367,70 @@ class AppTheme {
   // ═══════════════════════════════════════════════════════════════════════
   // Shared Text Theme Builder
   // ═══════════════════════════════════════════════════════════════════════
-  static TextTheme _buildTextTheme(TextTheme base, Brightness brightness) {
+  static TextTheme _buildTextTheme(
+    TextTheme interBase,
+    TextTheme jakartaBase,
+    Brightness brightness,
+  ) {
     final isLight = brightness == Brightness.light;
     final primary = isLight ? AppColors.textPrimary : AppColors.darkTextPrimary;
     final secondary =
         isLight ? AppColors.textSecondary : AppColors.darkTextSecondary;
 
-    return base.copyWith(
-      displayLarge: base.displayLarge?.copyWith(
+    return interBase.copyWith(
+      displayLarge: jakartaBase.displayLarge?.copyWith(
         color: primary,
         fontWeight: FontWeight.w700,
         fontSize: 34,
-        letterSpacing: -0.5,
+        letterSpacing: -0.6,
       ),
-      displayMedium: base.displayMedium?.copyWith(
-        color: primary,
-        fontWeight: FontWeight.w600,
-        fontSize: 28,
-        letterSpacing: -0.3,
-      ),
-      headlineLarge: base.headlineLarge?.copyWith(
+      headlineLarge: jakartaBase.headlineLarge?.copyWith(
         color: primary,
         fontWeight: FontWeight.w700,
         fontSize: 24,
+        letterSpacing: -0.4,
       ),
-      headlineMedium: base.headlineMedium?.copyWith(
+      headlineMedium: jakartaBase.headlineMedium?.copyWith(
         color: primary,
         fontWeight: FontWeight.w600,
         fontSize: 20,
+        letterSpacing: -0.3,
       ),
-      titleLarge: base.titleLarge?.copyWith(
+      headlineSmall: jakartaBase.headlineSmall?.copyWith(
         color: primary,
         fontWeight: FontWeight.w600,
         fontSize: 18,
+        letterSpacing: -0.2,
       ),
-      titleMedium: base.titleMedium?.copyWith(
+      titleLarge: jakartaBase.titleLarge?.copyWith(
         color: primary,
-        fontWeight: FontWeight.w500,
-        fontSize: 16,
-      ),
-      bodyLarge: base.bodyLarge?.copyWith(
-        color: primary,
-        fontSize: 16,
-        height: 1.5,
-      ),
-      bodyMedium: base.bodyMedium?.copyWith(
-        color: secondary,
-        fontSize: 14,
-        height: 1.5,
-      ),
-      labelLarge: base.labelLarge?.copyWith(
-        color: Colors.white,
         fontWeight: FontWeight.w600,
+        fontSize: 18,
+        letterSpacing: -0.2,
+      ),
+      bodyLarge: interBase.bodyLarge?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w400,
         fontSize: 16,
+        height: 1.6,
+      ),
+      bodyMedium: interBase.bodyMedium?.copyWith(
+        color: secondary,
+        fontWeight: FontWeight.w400,
+        fontSize: 14,
+        height: 1.6,
+      ),
+      bodySmall: interBase.bodySmall?.copyWith(
+        color: secondary,
+        fontWeight: FontWeight.w400,
+        fontSize: 12,
+        height: 1.6,
+      ),
+      labelLarge: interBase.labelLarge?.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w400,
+        fontSize: 16,
+        height: 1.6,
       ),
     );
   }

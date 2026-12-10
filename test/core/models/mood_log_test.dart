@@ -11,10 +11,8 @@ void main() {
         final json = createMoodLogJson(
           id: 'uuid-abc',
           userId: 'user-456',
-          score: 5,
-          moodLabel: 'great',
+          moodType: 'Radiant',
           note: 'Amazing day!',
-          loggedAt: DateTime(2026, 5, 8, 14, 30),
           createdAt: DateTime(2026, 5, 8, 14, 30),
         );
 
@@ -22,45 +20,42 @@ void main() {
 
         expect(mood.id, 'uuid-abc');
         expect(mood.userId, 'user-456');
-        expect(mood.score, 5);
-        expect(mood.moodLabel, 'great');
+        expect(mood.moodType, 'Radiant');
         expect(mood.note, 'Amazing day!');
-        expect(mood.loggedAt, DateTime(2026, 5, 8, 14, 30));
+        expect(mood.createdAt, DateTime(2026, 5, 8, 14, 30));
       });
 
-      test('handles null note by defaulting to empty string', () {
+      test('handles null note by keeping it null', () {
         final json = createMoodLogJson();
         json['note'] = null;
 
         final mood = MoodLog.fromJson(json);
-        expect(mood.note, '');
+        expect(mood.note, isNull);
       });
 
       test('handles ISO 8601 date strings with timezone', () {
         final json = createMoodLogJson();
-        json['logged_at'] = '2026-05-08T14:30:00.000Z';
         json['created_at'] = '2026-05-08T14:30:00.000Z';
 
         final mood = MoodLog.fromJson(json);
-        expect(mood.loggedAt.year, 2026);
-        expect(mood.loggedAt.month, 5);
-        expect(mood.loggedAt.day, 8);
+        expect(mood.createdAt.year, 2026);
+        expect(mood.createdAt.month, 5);
+        expect(mood.createdAt.day, 8);
       });
 
-      test('parses all valid mood labels', () {
-        for (final label in ['awful', 'bad', 'okay', 'good', 'great']) {
-          final json = createMoodLogJson(moodLabel: label);
-          final mood = MoodLog.fromJson(json);
-          expect(mood.moodLabel, label);
-        }
-      });
+      test('derives moodScore for known mood types', () {
+        final map = {
+          'Radiant': 5,
+          'Calm': 4,
+          'Fluid': 3,
+          'Restless': 2,
+          'Stormy': 1,
+        };
 
-      test('parses all valid scores 1-5', () {
-        for (var score = 1; score <= 5; score++) {
-          final json = createMoodLogJson(score: score);
-          final mood = MoodLog.fromJson(json);
-          expect(mood.score, score);
-        }
+        map.forEach((type, score) {
+          final mood = MoodLog.fromJson(createMoodLogJson(moodType: type));
+          expect(mood.moodScore, score);
+        });
       });
     });
 
@@ -70,30 +65,24 @@ void main() {
         final mood = MoodLog(
           id: 'test-id',
           userId: 'user-789',
-          score: 3,
-          moodLabel: 'okay',
+          moodType: 'Fluid',
           note: 'Just another day',
-          loggedAt: DateTime(2026, 5, 8, 10, 0),
           createdAt: DateTime(2026, 5, 8, 10, 0),
         );
 
         final json = mood.toJson();
 
         expect(json['user_id'], 'user-789');
-        expect(json['score'], 3);
-        expect(json['mood_label'], 'okay');
+        expect(json['mood_type'], 'Fluid');
         expect(json['note'], 'Just another day');
-        expect(json['logged_at'], contains('2026-05-08'));
       });
 
       test('does NOT include id in toJson (server-generated)', () {
         final mood = MoodLog(
           id: 'should-not-appear',
           userId: 'user-789',
-          score: 1,
-          moodLabel: 'awful',
-          note: '',
-          loggedAt: DateTime.now(),
+          moodType: 'Stormy',
+          note: null,
           createdAt: DateTime.now(),
         );
 
@@ -105,10 +94,8 @@ void main() {
         final mood = MoodLog(
           id: 'test',
           userId: 'user',
-          score: 4,
-          moodLabel: 'good',
-          note: '',
-          loggedAt: DateTime.now(),
+          moodType: 'Calm',
+          note: null,
           createdAt: DateTime.now(),
         );
 
@@ -123,19 +110,15 @@ void main() {
         final a = MoodLog(
           id: 'same-id',
           userId: 'u1',
-          score: 3,
-          moodLabel: 'okay',
-          note: '',
-          loggedAt: DateTime(2026, 1, 1),
+          moodType: 'Fluid',
+          note: null,
           createdAt: DateTime(2026, 1, 1),
         );
         final b = MoodLog(
           id: 'same-id',
           userId: 'u2', // Different userId but same id
-          score: 5,
-          moodLabel: 'great',
+          moodType: 'Radiant',
           note: 'Different',
-          loggedAt: DateTime(2026, 2, 1),
           createdAt: DateTime(2026, 2, 1),
         );
 
@@ -147,19 +130,15 @@ void main() {
         final a = MoodLog(
           id: 'id-1',
           userId: 'u1',
-          score: 3,
-          moodLabel: 'okay',
-          note: '',
-          loggedAt: DateTime.now(),
+          moodType: 'Fluid',
+          note: null,
           createdAt: DateTime.now(),
         );
         final b = MoodLog(
           id: 'id-2',
           userId: 'u1',
-          score: 3,
-          moodLabel: 'okay',
-          note: '',
-          loggedAt: DateTime.now(),
+          moodType: 'Fluid',
+          note: null,
           createdAt: DateTime.now(),
         );
 
@@ -173,17 +152,14 @@ void main() {
         final original = MoodLog(
           id: 'test-id',
           userId: 'user-1',
-          score: 3,
-          moodLabel: 'okay',
+          moodType: 'Fluid',
           note: 'Original',
-          loggedAt: DateTime(2026, 5, 1),
           createdAt: DateTime(2026, 5, 1),
         );
 
-        final copy = original.copyWith(score: 5, moodLabel: 'great');
+        final copy = original.copyWith(moodType: 'Radiant');
 
-        expect(copy.score, 5);
-        expect(copy.moodLabel, 'great');
+        expect(copy.moodType, 'Radiant');
         expect(copy.id, 'test-id'); // Unchanged
         expect(copy.note, 'Original'); // Unchanged
       });
